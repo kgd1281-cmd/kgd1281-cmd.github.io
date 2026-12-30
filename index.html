@@ -599,27 +599,27 @@
             </div>
           </a>
 
-          <!-- 프로젝트 2: 추후 실제 주소 입력 -->
-          <a
-            href="#"
-            class="project-card"
-            target="_blank"
-            rel="noopener noreferrer"
-            id="teamProject"
-          >
-            <div class="project-preview second">
-              <div class="preview-symbol">⌁</div>
-            </div>
+         <!-- 프로젝트 2 팀플 공강 찾기 -->
+<a
+  href="https://script.google.com/macros/s/AKfycbyEiOPbjd_TyKgM2iR1eyq1VR3pYzYeyu_87Le--q5XoPuAuLYpyV5hIu8oUu2MqdOS1A/exec"
+  class="project-card"
+  target="_blank"
+  rel="noopener noreferrer"
+  id="teamProject"
+>
+  <div class="project-preview second">
+    <div class="preview-symbol">⌁</div>
+  </div>
 
-            <div class="project-info">
-              <div class="project-category">WEB SERVICE</div>
-              <h3>팀플 공강 찾기</h3>
-              <p>
-                팀원들의 공강 시간을 비교하고 효율적인 팀플 시간을 찾기 위한 프로젝트입니다.
-              </p>
-              <span class="project-link">프로젝트 준비 중 ↗</span>
-            </div>
-          </a>
+  <div class="project-info">
+    <div class="project-category">WEB SERVICE</div>
+    <h3>팀플 공강 찾기</h3>
+    <p>
+      팀원들의 공강 시간을 비교하고 효율적인 팀플 시간을 찾기 위한 프로젝트입니다.
+    </p>
+    <span class="project-link">프로젝트 실행 ↗</span>
+  </div>
+</a>
 
         </div>
       </div>
@@ -659,15 +659,6 @@
   </footer>
 
   <script>
-    // 팀플 공강 찾기 프로젝트의 주소가 아직 등록되지 않았을 때 안내
-    const teamProject = document.getElementById("teamProject");
-
-    teamProject.addEventListener("click", function(event) {
-      if (this.getAttribute("href") === "#") {
-        event.preventDefault();
-        alert("팀플 공강 찾기 프로젝트는 현재 준비 중입니다.");
-      }
-    });
 
     // 페이지 내 메뉴 클릭 시 부드럽게 이동
     document.querySelectorAll('a[href^="#"]').forEach(function(link) {
