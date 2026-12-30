@@ -1,0 +1,762 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학점 계산기</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif;
+  background: #f3f5f9;
+  color: #202938;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+header {
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #778195;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.card h2 {
+  font-size: 18px;
+  margin: 0 0 18px;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: #687386;
+  margin-bottom: 7px;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #dce1e9;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: #202938;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #4778d9;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.result {
+  padding: 17px 10px;
+  border-radius: 11px;
+  background: #f5f7fb;
+  text-align: center;
+}
+
+.result span {
+  display: block;
+  font-size: 12px;
+  color: #788397;
+  margin-bottom: 9px;
+}
+
+.result strong {
+  font-size: 23px;
+  color: #315fbd;
+}
+
+.progress-wrap {
+  margin-top: 18px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.progress {
+  height: 10px;
+  background: #e9edf3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #4778d9;
+  transition: width .2s;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px 7px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: center;
+}
+
+th {
+  font-size: 12px;
+  color: #778195;
+  font-weight: 600;
+}
+
+td input, td select {
+  min-width: 75px;
+}
+
+td:first-child input {
+  min-width: 120px;
+}
+
+.delete-btn {
+  border: none;
+  background: #fff0f0;
+  color: #d34d4d;
+  border-radius: 7px;
+  padding: 9px 11px;
+  cursor: pointer;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primary-btn {
+  background: #4778d9;
+  color: white;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 8px;
+}
+
+.secondary-btn {
+  background: #eef2f8;
+  color: #41516a;
+  border: none;
+  padding: 11px 17px;
+  border-radius: 8px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.goal-result {
+  margin-top: 16px;
+  padding: 17px;
+  background: #f5f7fb;
+  border-radius: 10px;
+  line-height: 1.8;
+}
+
+.goal-result strong {
+  color: #315fbd;
+  font-size: 21px;
+}
+
+.notice {
+  font-size: 12px;
+  color: #818b9b;
+  line-height: 1.7;
+  margin-top: 13px;
+}
+
+@media(max-width:600px) {
+  body {
+    padding: 16px 10px;
+  }
+
+  .card {
+    padding: 17px;
+  }
+
+  .input-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result strong {
+    font-size: 21px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>학점 계산기</h1>
+  <p>학기별 성적과 졸업 학점을 입력하여 평점 및 졸업 현황을 계산하세요.</p>
+</header>
+
+<!-- 졸업 학점 설정 -->
+<section class="card">
+  <h2>졸업 학점 설정</h2>
+
+  <div class="input-grid">
+    <div class="field">
+      <label for="graduationCredit">졸업 기준 학점</label>
+      <input type="number" id="graduationCredit"
+             min="0" step="0.5" placeholder="예: 130">
+    </div>
+
+    <div class="field">
+      <label for="completedCredit">현재 이수 학점</label>
+      <input type="number" id="completedCredit"
+             min="0" step="0.5" placeholder="예: 90">
+    </div>
+  </div>
+
+  <div class="result-grid" style="margin-top:18px">
+    <div class="result">
+      <span>졸업 기준</span>
+      <strong id="totalCreditResult">-</strong>
+    </div>
+    <div class="result">
+      <span>현재 이수</span>
+      <strong id="completedResult">-</strong>
+    </div>
+    <div class="result">
+      <span>졸업까지 남은 학점</span>
+      <strong id="remainingResult">-</strong>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span>졸업 학점 이수율</span>
+      <strong id="progressText">-</strong>
+    </div>
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 과목별 성적 입력 -->
+<section class="card">
+  <h2>과목별 성적 입력</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>과목명</th>
+          <th>학점</th>
+          <th>성적</th>
+          <th>평점</th>
+          <th>삭제</th>
+        </tr>
+      </thead>
+      <tbody id="subjectTable"></tbody>
+    </table>
+  </div>
+
+  <div class="button-row">
+    <button class="primary-btn" id="addSubject">+ 과목 추가</button>
+    <button class="secondary-btn" id="clearSubjects">과목 전체 삭제</button>
+  </div>
+
+  <div class="notice">
+    P(Pass)는 이수 학점에는 포함되지만 평균 평점 계산에서는 제외됩니다.
+    F는 평점 0.0으로 계산됩니다.
+  </div>
+</section>
+
+<!-- 성적 계산 결과 -->
+<section class="card">
+  <h2>평점 계산 결과</h2>
+
+  <div class="result-grid">
+    <div class="result">
+      <span>입력한 총 학점</span>
+      <strong id="inputCreditResult">0</strong>
+    </div>
+    <div class="result">
+      <span>평점 산출 학점</span>
+      <strong id="gradeCreditResult">0</strong>
+    </div>
+    <div class="result">
+      <span>평균 평점</span>
+      <strong id="gpaResult">0.00</strong>
+    </div>
+  </div>
+</section>
+
+<!-- 목표 평점 계산 -->
+<section class="card">
+  <h2>목표 평점 계산</h2>
+
+  <div class="input-grid">
+    <div class="field">
+      <label for="targetGpa">목표 누적 평점</label>
+      <input type="number" id="targetGpa"
+             min="0" max="4.5" step="0.01"
+             placeholder="예: 4.0">
+    </div>
+
+    <div class="field">
+      <label for="scale">평점 만점</label>
+      <select id="scale">
+        <option value="4.5">4.5점 만점</option>
+        <option value="4.3">4.3점 만점</option>
+        <option value="4.0">4.0점 만점</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="goal-result" id="goalResult">
+    졸업 학점과 과목 성적을 입력하면 목표 평점을 계산합니다.
+  </div>
+
+  <p class="notice">
+    목표 평점은 입력된 과목의 성적을 현재 누적 성적으로 간주하고,
+    졸업까지 남은 학점을 앞으로 취득할 학점으로 가정하여 계산합니다.
+    실제 학교의 평점 산출 방식과 다를 수 있습니다.
+  </p>
+</section>
+
+<div class="button-row">
+  <button class="secondary-btn" id="resetAll">전체 입력 초기화</button>
+</div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "general_grade_calculator_v4";
+
+const gradePoints = {
+  "A+": 4.5,
+  "A0": 4.0,
+  "B+": 3.5,
+  "B0": 3.0,
+  "C+": 2.5,
+  "C0": 2.0,
+  "D+": 1.5,
+  "D0": 1.0,
+  "F": 0.0,
+  "P": null
+};
+
+const table = document.getElementById("subjectTable");
+
+const graduationInput =
+  document.getElementById("graduationCredit");
+
+const completedInput =
+  document.getElementById("completedCredit");
+
+const targetInput =
+  document.getElementById("targetGpa");
+
+const scaleInput =
+  document.getElementById("scale");
+
+function numberValue(element) {
+  const value = Number(element.value);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function format(value, digits = 2) {
+  return Number(value).toFixed(digits);
+}
+
+function createSubjectRow(data = {}) {
+  const row = document.createElement("tr");
+
+  const nameCell = document.createElement("td");
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.placeholder = "과목명";
+  nameInput.value = data.name || "";
+  nameInput.className = "subject-name";
+  nameCell.appendChild(nameInput);
+
+  const creditCell = document.createElement("td");
+  const creditInput = document.createElement("input");
+  creditInput.type = "number";
+  creditInput.min = "0.5";
+  creditInput.max = "6";
+  creditInput.step = "0.5";
+  creditInput.placeholder = "학점";
+  creditInput.value = data.credit ?? "";
+  creditInput.className = "subject-credit";
+  creditCell.appendChild(creditInput);
+
+  const gradeCell = document.createElement("td");
+  const gradeSelect = document.createElement("select");
+  gradeSelect.className = "subject-grade";
+
+  const emptyOption = document.createElement("option");
+  emptyOption.value = "";
+  emptyOption.textContent = "선택";
+  gradeSelect.appendChild(emptyOption);
+
+  Object.keys(gradePoints).forEach(grade => {
+    const option = document.createElement("option");
+    option.value = grade;
+    option.textContent = grade;
+    gradeSelect.appendChild(option);
+  });
+
+  gradeSelect.value = data.grade || "";
+  gradeCell.appendChild(gradeSelect);
+
+  const pointCell = document.createElement("td");
+  pointCell.className = "subject-point";
+  pointCell.textContent = "-";
+
+  const deleteCell = document.createElement("td");
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "삭제";
+  deleteButton.className = "delete-btn";
+
+  deleteButton.addEventListener("click", () => {
+    row.remove();
+    updateAll();
+  });
+
+  deleteCell.appendChild(deleteButton);
+
+  row.append(
+    nameCell,
+    creditCell,
+    gradeCell,
+    pointCell,
+    deleteCell
+  );
+
+  [nameInput, creditInput, gradeSelect].forEach(element => {
+    element.addEventListener("input", updateAll);
+    element.addEventListener("change", updateAll);
+  });
+
+  table.appendChild(row);
+  updateAll();
+}
+
+function getSubjectData() {
+  return Array.from(table.querySelectorAll("tr")).map(row => ({
+    name: row.querySelector(".subject-name").value,
+    credit: row.querySelector(".subject-credit").value,
+    grade: row.querySelector(".subject-grade").value
+  }));
+}
+
+function calculateSubjects() {
+  let totalCredit = 0;
+  let gradeCredit = 0;
+  let totalPoints = 0;
+
+  const rows = table.querySelectorAll("tr");
+
+  rows.forEach(row => {
+    const creditInput = row.querySelector(".subject-credit");
+    const gradeSelect = row.querySelector(".subject-grade");
+    const pointCell = row.querySelector(".subject-point");
+
+    const credit = Number(creditInput.value);
+    const grade = gradeSelect.value;
+
+    if (
+      !creditInput.value ||
+      !Number.isFinite(credit) ||
+      credit <= 0 ||
+      !grade
+    ) {
+      pointCell.textContent = "-";
+      return;
+    }
+
+    totalCredit += credit;
+
+    if (grade === "P") {
+      pointCell.textContent = "P";
+      return;
+    }
+
+    const point = gradePoints[grade];
+
+    if (point === null || point === undefined) {
+      pointCell.textContent = "-";
+      return;
+    }
+
+    pointCell.textContent = format(point, 1);
+
+    gradeCredit += credit;
+    totalPoints += credit * point;
+  });
+
+  return {
+    totalCredit,
+    gradeCredit,
+    totalPoints,
+    gpa: gradeCredit > 0 ? totalPoints / gradeCredit : 0
+  };
+}
+
+function calculateGraduation() {
+  const graduation = numberValue(graduationInput);
+  const completed = numberValue(completedInput);
+
+  const hasGraduation = graduationInput.value !== "";
+  const hasCompleted = completedInput.value !== "";
+
+  const remaining = Math.max(0, graduation - completed);
+
+  document.getElementById("totalCreditResult").textContent =
+    hasGraduation ? format(graduation, 1) : "-";
+
+  document.getElementById("completedResult").textContent =
+    hasCompleted ? format(completed, 1) : "-";
+
+  document.getElementById("remainingResult").textContent =
+    hasGraduation && hasCompleted ? format(remaining, 1) : "-";
+
+  let progress = 0;
+
+  if (graduation > 0 && hasGraduation && hasCompleted) {
+    progress = Math.min(100, Math.max(0, completed / graduation * 100));
+  }
+
+  document.getElementById("progressText").textContent =
+    hasGraduation && hasCompleted
+      ? format(progress, 1) + "%"
+      : "-";
+
+  document.getElementById("progressBar").style.width =
+    progress + "%";
+
+  return {
+    graduation,
+    completed,
+    remaining,
+    valid: hasGraduation && hasCompleted && graduation > 0
+  };
+}
+
+function calculateGoal(subjects, graduation) {
+  const goalBox = document.getElementById("goalResult");
+
+  if (!targetInput.value) {
+    goalBox.textContent = "목표 누적 평점을 입력해 주세요.";
+    return;
+  }
+
+  if (!graduation.valid) {
+    goalBox.textContent =
+      "졸업 기준 학점과 현재 이수 학점을 먼저 입력해 주세요.";
+    return;
+  }
+
+  const target = numberValue(targetInput);
+  const scale = numberValue(scaleInput);
+
+  if (target < 0 || target > scale) {
+    goalBox.textContent =
+      "목표 평점은 선택한 만점 범위 안에서 입력해 주세요.";
+    return;
+  }
+
+  if (subjects.gradeCredit <= 0) {
+    goalBox.textContent =
+      "평점 계산이 가능한 과목 성적을 입력해 주세요.";
+    return;
+  }
+
+  if (graduation.remaining <= 0) {
+    goalBox.textContent =
+      "졸업까지 남은 학점이 없습니다.";
+    return;
+  }
+
+  const required =
+    (target * (subjects.gradeCredit + graduation.remaining)
+    - subjects.totalPoints) / graduation.remaining;
+
+  if (required > scale) {
+    goalBox.innerHTML =
+      "목표 평점 달성이 어렵습니다.<br>" +
+      "남은 학점에서 필요한 평균 평점: " +
+      "<strong>" + format(required) + "</strong>";
+  } else if (required <= 0) {
+    goalBox.innerHTML =
+      "현재 입력된 성적 기준으로 목표 평점을 달성할 수 있습니다.<br>" +
+      "남은 학점에서 필요한 평균 평점: " +
+      "<strong>0.00</strong>";
+  } else {
+    goalBox.innerHTML =
+      "남은 학점에서 필요한 평균 평점<br>" +
+      "<strong>" + format(required) + "</strong> / " +
+      format(scale, 1);
+  }
+}
+
+function updateAll() {
+  const subjects = calculateSubjects();
+  const graduation = calculateGraduation();
+
+  document.getElementById("inputCreditResult").textContent =
+    format(subjects.totalCredit, 1);
+
+  document.getElementById("gradeCreditResult").textContent =
+    format(subjects.gradeCredit, 1);
+
+  document.getElementById("gpaResult").textContent =
+    format(subjects.gpa);
+
+  calculateGoal(subjects, graduation);
+  saveData();
+}
+
+function saveData() {
+  const data = {
+    graduation: graduationInput.value,
+    completed: completedInput.value,
+    target: targetInput.value,
+    scale: scaleInput.value,
+    subjects: getSubjectData()
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (!saved) {
+    createSubjectRow();
+    updateAll();
+    return;
+  }
+
+  try {
+    const data = JSON.parse(saved);
+
+    graduationInput.value = data.graduation || "";
+    completedInput.value = data.completed || "";
+    targetInput.value = data.target || "";
+    scaleInput.value = data.scale || "4.5";
+
+    table.innerHTML = "";
+
+    if (Array.isArray(data.subjects) && data.subjects.length > 0) {
+      data.subjects.forEach(subject => createSubjectRow(subject));
+    } else {
+      createSubjectRow();
+    }
+
+    updateAll();
+  } catch (error) {
+    localStorage.removeItem(STORAGE_KEY);
+    table.innerHTML = "";
+    createSubjectRow();
+    updateAll();
+  }
+}
+
+document.getElementById("addSubject")
+  .addEventListener("click", () => {
+    createSubjectRow();
+    updateAll();
+  });
+
+document.getElementById("clearSubjects")
+  .addEventListener("click", () => {
+    if (!confirm("입력한 과목을 모두 삭제하시겠습니까?")) return;
+
+    table.innerHTML = "";
+    updateAll();
+  });
+
+document.getElementById("resetAll")
+  .addEventListener("click", () => {
+    if (!confirm("모든 입력 정보를 초기화하시겠습니까?")) return;
+
+    localStorage.removeItem(STORAGE_KEY);
+
+    graduationInput.value = "";
+    completedInput.value = "";
+    targetInput.value = "";
+    scaleInput.value = "4.5";
+
+    table.innerHTML = "";
+    createSubjectRow();
+    updateAll();
+  });
+
+[
+  graduationInput,
+  completedInput,
+  targetInput,
+  scaleInput
+].forEach(element => {
+  element.addEventListener("input", updateAll);
+  element.addEventListener("change", updateAll);
+});
+
+loadData();
+</script>
+
+</body>
+</html>
